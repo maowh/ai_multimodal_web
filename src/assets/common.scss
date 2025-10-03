@@ -1,0 +1,75 @@
+// 导入变量、重置样式和sass模块
+@use './variables.scss';
+@use './reset.scss';
+@use 'sass:color';
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #a8a8a8;
+}
+
+/* Firefox滚动条美化 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
+
+/* Element UI按钮样式覆盖 */
+.el-button--primary {
+  background-color: variables.$primary !important;
+  border-color: variables.$primary !important;
+}
+
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background-color: color.adjust(variables.$primary, $lightness: -10%) !important;
+  border-color: color.adjust(variables.$primary, $lightness: -10%) !important;
+}
+
+.el-button--primary:active {
+  background-color: color.adjust(variables.$primary, $lightness: -20%) !important;
+  border-color: color.adjust(variables.$primary, $lightness: -20%) !important;
+}
+
+/* 表格基础样式 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+th,
+td {
+  padding: 12px 15px;
+  text-align: left;
+  border: 1px solid #ebeef5;
+}
+
+th {
+  background-color: #f5f7fa;
+  font-weight: 500;
+  color: variables.$text-primary;
+}
+
+tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+tr:hover {
+  background-color: #f5f7fa;
+}
