@@ -12,11 +12,11 @@ import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 // 导入Element Plus全局图标
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
-// 导入Pinia状态管理
-import { createPinia } from 'pinia'
-
 // 导入路由
 import router from './router'
+
+// 导入store设置函数
+import { setupStore } from './store'
 
 // 创建Vue应用实例
 const app = createApp(App)
@@ -31,8 +31,8 @@ app.use(ElementPlus, {
   locale: zhCn
 })
 
-// 使用Pinia状态管理
-app.use(createPinia())
+// 设置并使用Pinia状态管理
+setupStore(app)
 
 // 使用路由
 app.use(router)

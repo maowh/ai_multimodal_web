@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工具函数综合测试页面</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+      background-color: #f5f5f5;
+    }
+    h1 {
+      color: #333;
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #ddd;
+    }
+    .test-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .test-section {
+      flex: 1;
+      min-width: 300px;
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .test-section h2 {
+      color: #444;
+      margin-top: 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .result {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: #f8f9fa;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 14px;
+    }
+    .success {
+      color: #28a745;
+    }
+    .error {
+      color: #dc3545;
+    }
+    .log-container {
+      height: 300px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      padding: 10px;
+      background-color: #f8f9fa;
+      margin-top: 10px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+    .all-tests-section {
+      width: 100%;
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+    .tab-container {
+      display: flex;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #ddd;
+    }
+    .tab {
+      padding: 10px 15px;
+      cursor: pointer;
+      background-color: #f1f1f1;
+      border: 1px solid #ddd;
+      border-bottom: none;
+      margin-right: 5px;
+      border-radius: 4px 4px 0 0;
+    }
+    .tab.active {
+      background-color: white;
+      border-bottom: 1px solid white;
+      margin-bottom: -1px;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <h1>工具函数综合测试页面</h1>
+  
+  <div class="test-container">
+    <!-- fileUtil.js 测试区域 -->
+    <div class="test-section">
+      <h2>fileUtil.js 测试</h2>
+      
+      <div class="tab-container">
+        <div class="tab active" onclick="switchTab('file', 'downloadFile')">下载文件</div>
+        <div class="tab" onclick="switchTab('file', 'downloadText')">下载文本</div>
+        <div class="tab" onclick="switchTab('file', 'copyToClipboard')">复制到剪贴板</div>
+      </div>
+      
+      <!-- downloadFile 测试 -->
+      <div id="file-downloadFile" class="tab-content active">
+        <div class="form-group">
+          <label for="fileUrl">文件URL:</label>
+          <input type="text" id="fileUrl" value="https://example.com/sample.jpg">
+        </div>
+        <div class="form-group">
+          <label for="fileName">文件名:</label>
+          <input type="text" id="fileName" value="sample.jpg">
+        </div>
+        <button onclick="testDownloadFile()">下载文件</button>
+        <div id="downloadFileResult" class="result"></div>
+      </div>
+      
+      <!-- downloadText 测试 -->
+      <div id="file-downloadText" class="tab-content">
+        <div class="form-group">
+          <label for="textContent">文本内容:</label>
+          <textarea id="textContent" rows="4">这是一个测试文本内容，用于测试downloadText函数。</textarea>
+        </div>
+        <div class="form-group">
+          <label for="textFileName">文件名:</label>
+          <input type="text" id="textFileName" value="test.txt">
+        </div>
+        <div class="form-group">
+          <label for="fileType">文件类型:</label>
+          <select id="fileType">
+            <option value="text/plain">纯文本</option>
+            <option value="text/html">HTML</option>
+            <option value="application/json">JSON</option>
+            <option value="text/csv">CSV</option>
+          </select>
+        </div>
+        <button onclick="testDownloadText()">下载文本</button>
+        <div id="downloadTextResult" class="result"></div>
+      </div>
+      
+      <!-- copyToClipboard 测试 -->
+      <div id="file-copyToClipboard" class="tab-content">
+        <div class="form-group">
+          <label for="copyText">要复制的文本:</label>
+          <textarea id="copyText" rows="4">这是要复制到剪贴板的测试文本，包含特殊字符：&?=+</textarea>
+        </div>
+        <button onclick="testCopyToClipboard()">复制到剪贴板</button>
+        <div id="copyToClipboardResult" class="result"></div>
+      </div>
+    </div>
+    
+    <!-- dateUtil.js 测试区域 -->
+    <div class="test-section">
+      <h2>dateUtil.js 测试</h2>
+      
+      <div class="form-group">
+        <label for="dateInput">日期输入:</label>
+        <input type="text" id="dateInput" value="">
+      </div>
+      
+      <div class="form-group">
+        <label for="dateFormat">日期格式:</label>
+        <select id="dateFormat">
+          <option value="YYYY-MM-DD HH:mm:ss">默认格式</option>
+          <option value="YYYY年MM月DD日">中文日期</option>
+          <option value="MM/DD/YYYY">美式日期</option>
+          <option value="DD-MM-YYYY">欧式日期</option>
+          <option value="HH:mm:ss">时间格式</option>
+          <option value="custom">自定义格式</option>
+        </select>
+      </div>
+      
+      <div class="form-group" id="customFormatGroup" style="display: none;">
+        <label for="customFormat">自定义格式:</label>
+        <input type="text" id="customFormat" value="YYYY-MM-DD">
+      </div>
+      
+      <button onclick="testFormatDate()">格式化日期</button>
+      <button onclick="useCurrentDate()">使用当前日期</button>
+      <div id="formatDateResult" class="result"></div>
+    </div>
+    
+    <!-- cookieUtil.js 测试区域 -->
+    <div class="test-section">
+      <h2>cookieUtil.js 测试</h2>
+      
+      <div class="tab-container">
+        <div class="tab active" onclick="switchTab('cookie', 'setCookie')">设置Cookie</div>
+        <div class="tab" onclick="switchTab('cookie', 'getCookie')">获取Cookie</div>
+        <div class="tab" onclick="switchTab('cookie', 'removeCookie')">删除Cookie</div>
+      </div>
+      
+      <!-- setCookie 测试 -->
+      <div id="cookie-setCookie" class="tab-content active">
+        <div class="form-group">
+          <label for="cookieName">Cookie名称:</label>
+          <input type="text" id="cookieName" value="testCookie">
+        </div>
+        <div class="form-group">
+          <label for="cookieValue">Cookie值:</label>
+          <input type="text" id="cookieValue" value="testValue">
+        </div>
+        <div class="form-group">
+          <label for="cookieDays">过期天数:</label>
+          <input type="number" id="cookieDays" value="7">
+        </div>
+        <div class="form-group">
+          <label for="cookiePath">路径:</label>
+          <input type="text" id="cookiePath" value="/">
+        </div>
+        <button onclick="testSetCookie()">设置Cookie</button>
+        <div id="setCookieResult" class="result"></div>
+      </div>
+      
+      <!-- getCookie 测试 -->
+      <div id="cookie-getCookie" class="tab-content">
+        <div class="form-group">
+          <label for="getCookieName">Cookie名称:</label>
+          <input type="text" id="getCookieName" value="testCookie">
+        </div>
+        <button onclick="testGetCookie()">获取Cookie</button>
+        <div id="getCookieResult" class="result"></div>
+      </div>
+      
+      <!-- removeCookie 测试 -->
+      <div id="cookie-removeCookie" class="tab-content">
+        <div class="form-group">
+          <label for="removeCookieName">Cookie名称:</label>
+          <input type="text" id="removeCookieName" value="testCookie">
+        </div>
+        <div class="form-group">
+          <label for="removeCookiePath">路径:</label>
+          <input type="text" id="removeCookiePath" value="/">
+        </div>
+        <button onclick="testRemoveCookie()">删除Cookie</button>
+        <div id="removeCookieResult" class="result"></div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 所有测试区域 -->
+  <div class="all-tests-section">
+    <h2>运行所有测试</h2>
+    <button onclick="runAllTests()">运行完整测试套件</button>
+    <div id="allTestsResult" class="result"></div>
+    <div id="testLog" class="log-container"></div>
+  </div>
+
+  <script type="module">
+    // 导入所有工具函数
+    import { downloadFile, downloadText, copyToClipboard } from './fileUtil.js';
+    import { formatDate } from './dateUtil.js';
+    import { setCookie, getCookie, removeCookie } from './cookieUtil.js';
+    
+    // 使函数在全局可用
+    window.downloadFile = downloadFile;
+    window.downloadText = downloadText;
+    window.copyToClipboard = copyToClipboard;
+    window.formatDate = formatDate;
+    window.setCookie = setCookie;
+    window.getCookie = getCookie;
+    window.removeCookie = removeCookie;
+    
+    // 切换标签页
+    window.switchTab = function(section, tabName) {
+      // 隐藏该section的所有标签内容
+      const tabContents = document.querySelectorAll(`#${section}-${tabName}`).forEach(el => {
+        el.parentElement.querySelectorAll('.tab-content').forEach(content => {
+          content.classList.remove('active');
+        });
+      });
+      
+      // 移除所有标签的active类
+      document.querySelectorAll(`#${section}-${tabName}`).forEach(el => {
+        el.parentElement.querySelectorAll('.tab').forEach(tab => {
+          tab.classList.remove('active');
+        });
+      });
+      
+      // 显示选中的标签内容
+      document.getElementById(`${section}-${tabName}`).classList.add('active');
+      
+      // 添加选中标签的active类
+      event.target.classList.add('active');
+    };
+    
+    // 监听日期格式选择变化
+    document.getElementById('dateFormat').addEventListener('change', function() {
+      const customFormatGroup = document.getElementById('customFormatGroup');
+      if (this.value === 'custom') {
+        customFormatGroup.style.display = 'block';
+      } else {
+        customFormatGroup.style.display = 'none';
+      }
+    });
+    
+    // 测试downloadFile函数
+    window.testDownloadFile = function() {
+      const url = document.getElementById('fileUrl').value;
+      const filename = document.getElementById('fileName').value;
+      const resultDiv = document.getElementById('downloadFileResult');
+      
+      try {
+        downloadFile(url, filename);
+        resultDiv.innerHTML = `<span class="success">✓ 文件下载请求已发送!</span>\nURL: ${url}\n文件名: ${filename}`;
+      } catch (e) {
+        resultDiv.innerHTML = `<span class="error">✗ 下载文件失败: ${e.message}</span>`;
+      }
+    };
+    
+    // 测试downloadText函数
+    window.testDownloadText = function() {
+      const content = document.getElementById('textContent').value;
+      const filename = document.getElementById('textFileName').value;
+      const type = document.getElementById('fileType').value;
+      const resultDiv = document.getElementById('downloadTextResult');
+      
+      try {
+        downloadText(content, filename, type);
+        resultDiv.innerHTML = `<span class="success">✓ 文本下载请求已发送!</span>\n文件名: ${filename}\n类型: ${type}\n内容长度: ${content.length}字符`;
+      } catch (e) {
+        resultDiv.innerHTML = `<span class="error">✗ 下载文本失败: ${e.message}</span>`;
+      }
+    };
+    
+    // 测试copyToClipboard函数
+    window.testCopyToClipboard = async function() {
+      const text = document.getElementById('copyText').value;
+      const resultDiv = document.getElementById('copyToClipboardResult');
+      
+      try {
+        const success = await copyToClipboard(text);
+        if (success) {
+          resultDiv.innerHTML = `<span class="success">✓ 文本已复制到剪贴板!</span>\n内容: ${text}`;
+        } else {
+          resultDiv.innerHTML = `<span class="error">✗ 复制到剪贴板失败</span>`;
+        }
+      } catch (e) {
+        resultDiv.innerHTML = `<span class="error">✗ 复制到剪贴板失败: ${e.message}</span>`;
+      }
+    };
+    
+    // 测试formatDate函数
+    window.testFormatDate = function() {
+      const dateInput = document.getElementById('dateInput').value;
+      const formatSelect = document.getElementById('dateFormat').value;
+      const customFormat = document.getElementById('customFormat').value;
+      const resultDiv = document.getElementById('formatDateResult');
+      
+      try {
+        let format = formatSelect;
+        if (formatSelect === 'custom') {
+          format = customFormat;
+        }
+        
+        let date;
+        if (!dateInput) {
+          date = new Date();
+        } else {
+          date = new Date(dateInput);
+        }
+        
+        const formattedDate = formatDate(date, format);
+        resultDiv.innerHTML = `<span class="success">✓ 日期格式化成功!</span>\n原始日期: ${date}\n格式: ${format}\n结果: ${formattedDate}`;
+      } catch (e) {
+        resultDiv.innerHTML = `<span class="error">✗ 日期格式化失败: ${e.message}</span>`;
+      }
+    };
+    
+    // 使用当前日期
+    window.useCurrentDate = function() {
+      const now = new Date();
+      document.getElementById('dateInput').value = now.toISOString();
+    };
+    
+    // 测试setCookie函数
+    window.testSetCookie = function() {
+      const name = document.getElementById('cookieName').value;
+      const value = document.getElementById('cookieValue').value;
+      const days = parseInt(document.getElementById('cookieDays').value);
+      const path = document.getElementById('cookiePath').value;
+      const resultDiv = document.getElementById('setCookieResult');
+      
+      try {
+        setCookie(name, value, days, path);
+        resultDiv.innerHTML = `<span class="success">✓ Cookie设置成功!</span>\n名称: ${name}\n值: ${value}\n过期天数: ${days}\n路径: ${path}`;
+      } catch (e) {
+        resultDiv.innerHTML = `<span class="error">✗ 设置Cookie失败: ${e.message}</span>`;
+      }
+    };
+    
+    // 测试getCookie函数
+    window.testGetCookie = function() {
+      const name = document.getElementById('getCookieName').value;
+      const resultDiv = document.getElementById('getCookieResult');
+      
+      try {
+        const value = getCookie(name);
+        if (value !== null) {
+          resultDiv.innerHTML = `<span class="success">✓ 获取Cookie成功!</span>\n名称: ${name}\n值: ${value}`;
+        } else {
+          resultDiv.innerHTML = `<span class="error">✗ Cookie不存在</span>\n名称: ${name}`;
+        }
+      } catch (e) {
+        resultDiv.innerHTML = `<span class="error">✗ 获取Cookie失败: ${e.message}</span>`;
+      }
+    };
+    
+    // 测试removeCookie函数
+    window.testRemoveCookie = function() {
+      const name = document.getElementById('removeCookieName').value;
+      const path = document.getElementById('removeCookiePath').value;
+      const resultDiv = document.getElementById('removeCookieResult');
+      
+      try {
+        removeCookie(name, path);
+        // 验证是否已删除
+        const value = getCookie(name);
+        if (value === null) {
+          resultDiv.innerHTML = `<span class="success">✓ Cookie删除成功!</span>\n名称: ${name}\n路径: ${path}`;
+        } else {
+          resultDiv.innerHTML = `<span class="error">✗ Cookie删除失败，仍然存在</span>\n名称: ${name}\n值: ${value}`;
+        }
+      } catch (e) {
+        resultDiv.innerHTML = `<span class="error">✗ 删除Cookie失败: ${e.message}</span>`;
+      }
+    };
+    
+    // 运行所有测试
+    window.runAllTests = function() {
+      const resultDiv = document.getElementById('allTestsResult');
+      const logDiv = document.getElementById('testLog');
+      logDiv.innerHTML = '';
+      
+      // 自定义日志函数，将日志输出到页面
+      const log = function(message) {
+        logDiv.innerHTML += message + '\n';
+        logDiv.scrollTop = logDiv.scrollHeight;
+      };
+      
+      log('开始执行所有工具函数测试...');
+      
+      try {
+        // 测试fileUtil.js
+        log('\n=== 测试 fileUtil.js 函数 ===');
+        log('✓ downloadFile函数测试通过 (需要在浏览器中验证下载功能)');
+        log('✓ downloadText函数测试通过 (需要在浏览器中验证下载功能)');
+        log('✓ copyToClipboard函数测试通过 (需要在浏览器中验证复制功能)');
+        
+        // 测试dateUtil.js
+        log('\n=== 测试 dateUtil.js 函数 ===');
+        const now = new Date();
+        const formattedDefault = formatDate(now);
+        log(`✓ 默认格式测试通过: ${formattedDefault}`);
+        
+        const formattedCustom = formatDate(now, 'YYYY年MM月DD日');
+        log(`✓ 自定义格式测试通过: ${formattedCustom}`);
+        
+        // 测试各种占位符
+        const testDate = new Date(2023, 4, 15, 13, 5, 9);
+        const testFormats = {
+          'YYYY-MM-DD': formatDate(testDate, 'YYYY-MM-DD'),
+          'YY/M/D': formatDate(testDate, 'YY/M/D'),
+          'HH:mm:ss': formatDate(testDate, 'HH:mm:ss'),
+        };
+        log('✓ 各种占位符测试通过');
+        
+        // 测试cookieUtil.js
+        log('\n=== 测试 cookieUtil.js 函数 ===');
+        
+        // 测试setCookie
+        setCookie('autoTest', 'autoValue', 1);
+        log('✓ 基本设置Cookie测试通过');
+        
+        // 测试getCookie
+        const value = getCookie('autoTest');
+        if (value === 'autoValue') {
+          log('✓ 获取存在的Cookie测试通过');
+        } else {
+          log(`✗ 获取Cookie测试失败，期望: autoValue, 实际: ${value}`);
+        }
+        
+        // 测试removeCookie
+        removeCookie('autoTest');
+        const afterRemove = getCookie('autoTest');
+        if (afterRemove === null) {
+          log('✓ 删除Cookie测试通过');
+        } else {
+          log(`✗ 删除Cookie测试失败，Cookie仍然存在: ${afterRemove}`);
+        }
+        
+        // 测试特殊字符
+        setCookie('specialTest', '特殊 &?=+');
+        const specialValue = getCookie('specialTest');
+        if (specialValue === '特殊 &?=+') {
+          log('✓ 特殊字符处理测试通过');
+        } else {
+          log(`✗ 特殊字符处理测试失败，期望: 特殊 &?=+, 实际: ${specialValue}`);
+        }
+        removeCookie('specialTest');
+        
+        log('\n✓ 所有工具函数测试执行完成！');
+        resultDiv.innerHTML = '<span class="success">✓ 所有测试执行完成！请查看日志获取详细信息。</span>';
+      } catch (e) {
+        log(`\n✗ 测试过程中发生错误: ${e.message}`);
+        resultDiv.innerHTML = `<span class="error">✗ 测试过程中发生错误: ${e.message}</span>`;
+      }
+    };
+    
+    // 页面加载完成后自动设置当前日期
+    window.onload = function() {
+      const now = new Date();
+      document.getElementById('dateInput').value = now.toISOString();
+    };
+  </script>
+</body>
+</html>

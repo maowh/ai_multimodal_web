@@ -1,31 +1,38 @@
 // 主题变量
-$primary: #f97316; // 主色
+$primary: #FF7F50; // 主色
+$primary-dark: #FF6B40; // 深色主色调
 $success: #67c23a; // 成功色
 $warning: #e6a23c; // 警告色
 $danger: #f56c6c; // 危险色
 $info: #909399; // 信息色
 
 // 边框颜色
-$border-color: #ebeef5;
-$border-light: #f0f0f0;
+$border-color: #E5E7EB;
+$border-light: #F3F4F6;
 
 // 背景色
-$bg-color: #ffffff;
-$bg-light: #f5f7fa;
-$bg-dark: #f8f9fa;
+$bg-color: #FFFFFF;
+$bg-light: #F9FAFB;
+$bg-dark: #F3F4F6;
+$bg-secondary: #FFFFFF; // AI消息气泡背景色
+$bg-hover: #F3F4F6; // 悬停效果背景色
+$bg-light-accent: #FFF2ED; // 轻量强调背景色
 
 // 文本颜色
-$text-primary: #303133;
-$text-regular: #606266;
-$text-secondary: #909399;
-$text-placeholder: #c0c4cc;
+$text-primary: #1F2937;
+$text-regular: #374151;
+$text-secondary: #6B7280;
+$text-tertiary: #9CA3AF;
+$text-quaternary: #A6A6A6;
+$text-quinary: #A8ABB2;
+$text-placeholder: #D1D5DB;
 
 // 字体大小
-$font-size-extra-large: 20px;
-$font-size-large: 18px;
+$font-size-extra-large: 24px;
+$font-size-large: 20px;
 $font-size-medium: 16px;
 $font-size-base: 14px;
-$font-size-small: 13px;
+$font-size-small: 12px;
 $font-size-extra-small: 12px;
 
 // 间距
@@ -35,3 +42,14 @@ $spacing-md: 16px;
 $spacing-lg: 24px;
 $spacing-xl: 32px;
 $spacing-xxl: 48px;
+
+// 圆角
+$border-radius-sm: 4px;
+$border-radius-md: 8px;
+$border-radius-lg: 12px;
+$border-radius-xl: 16px;
+$border-radius-full: 50%;
+
+// 阴影
+$shadow-sm: 0px 4px 6px -4px rgba(0, 0, 0, 0.1);
+$shadow-md: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);

@@ -1,6 +1,7 @@
 // 导入变量、重置样式和sass模块
 @use './variables.scss';
 @use './reset.scss';
+@use './mixins.scss';
 @use 'sass:color';
 
 /* 滚动条美化 */

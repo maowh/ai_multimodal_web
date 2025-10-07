@@ -1,218 +1,967 @@
-# TRAE-VUE-NODE 全栈开发规范
+---
+alwaysApply: true
+---
 
-## 1. 技术栈概述
+# AI 多模态项目前端开发规则文档
 
-- **前端框架**：Vue 3（Composition API 优先）
-- **构建工具**：Vite
-- **编程语言**：JavaScript / TypeScript
-- **UI 框架**：可根据项目需求选择（如 Element Plus、Ant Design Vue 等）
-- **后端框架**：Node.js + Express
-- **数据库**：可选项包括 MongoDB、MySQL、PostgreSQL 等
-- **状态管理**：Pinia（Vue 3 推荐的状态管理方案）
-- **API 交互**：Axios
-- **代码规范**：ESLint + Prettier + EditorConfig
+> **技术栈**: Vue 3.5 + Element Plus + Pinia + Vite + Sass
+> **目标**: 构建高质量、可维护、可扩展的 AI 多模态应用前端系统
 
-## 2. 目录结构
+## 📋 核心架构原则
 
+### 🏗️ 前端架构设计
+
+**架构流程**: 用户交互 → 组件 → 状态管理 → API 调用 → 数据处理 → 视图更新
+
+**层级职责**:
+
+- **视图层(View)**: Vue 组件，负责 UI 展示和用户交互
+- **状态管理层(Store)**: Pinia 状态管理，全局状态和业务逻辑
+- **服务层(Service)**: API 调用封装，数据处理和转换
+- **工具层(Utils)**: 公共工具函数，辅助方法
+- **路由层(Router)**: 页面路由管理，权限控制
+- **配置层(Config)**: 环境配置，常量定义
+
+**设计原则**:
+
+- 组件化：UI 拆分为可复用的独立组件
+- 状态集中：复杂状态统一在 Pinia 中管理
+- 响应式设计：适配不同屏幕尺寸
+- 性能优化：懒加载、代码分割、缓存策略
+
+### 📝 文件命名规范
+
+| 类型           | 规范             | 示例              | 说明               |
+| -------------- | ---------------- | ----------------- | ------------------ |
+| **组件文件**   | PascalCase       | `UserProfile.vue` | 组件用大驼峰       |
+| **页面文件**   | PascalCase       | `HomePage.vue`    | 页面组件大驼峰     |
+| **工具文件**   | camelCase        | `apiClient.js`    | 工具文件小驼峰     |
+| **Store 文件** | camelCase        | `userStore.js`    | Store 文件小驼峰   |
+| **函数/变量**  | camelCase        | `getUserInfo`     | 函数变量小驼峰     |
+| **CSS 类名**   | kebab-case       | `user-profile`    | CSS 类名使用连字符 |
+| **常量**       | UPPER_SNAKE_CASE | `API_BASE_URL`    | 常量全大写加下划线 |
+
+### 🎨 样式开发规范
+
+**Sass 使用规范**:
+
+- 使用 `<style lang="scss" scoped>` 语法
+- 采用嵌套样式结构，保持层级清晰
+- 使用变量管理颜色、字体、间距等设计令牌
+- 遵循 BEM 命名规范：`.block__element--modifier`
+
+**样式组织**:
+
+```scss
+.component-name {
+  // 布局相关
+  display: flex;
+  position: relative;
+
+  // 尺寸相关
+  width: 100%;
+  height: auto;
+
+  // 间距相关
+  padding: $spacing-md;
+  margin: $spacing-sm;
+
+  // 颜色相关
+  background-color: $primary-color;
+  color: $text-color;
+
+  // 状态相关
+  &:hover {
+    background-color: $primary-hover;
+  }
+
+  &.active {
+    border-color: $accent-color;
+  }
+
+  // 子元素
+  &__element {
+    font-size: $font-size-md;
+  }
+
+  &--modifier {
+    border-radius: $border-radius-lg;
+  }
+}
 ```
-├── client/                    # 前端Vue项目
-│   ├── public/                # 静态资源目录
-│   ├── src/                   # 源代码目录
-│   │   ├── api/               # API请求模块
-│   │   ├── assets/            # 静态资源（图片、字体等）
-│   │   ├── components/        # 通用组件
-│   │   ├── layouts/           # 布局组件
-│   │   ├── pages/             # 页面组件
-│   │   ├── router/            # 路由配置
-│   │   ├── store/             # Pinia状态管理
-│   │   ├── utils/             # 工具函数
-│   │   ├── App.vue            # 根组件
-│   │   ├── main.js            # 入口文件
-│   │   └── style.css          # 全局样式
-│   ├── .gitignore             # Git忽略文件
-│   ├── index.html             # HTML入口
-│   ├── package.json           # 前端依赖配置
-│   └── vite.config.js         # Vite配置文件
-├── server/                    # 后端Node.js项目
-│   ├── config/                # 配置文件
-│   ├── controllers/           # 控制器
-│   ├── middleware/            # 中间件
-│   ├── models/                # 数据模型
-│   ├── routes/                # 路由配置
-│   ├── services/              # 业务逻辑服务
-│   ├── utils/                 # 工具函数
-│   ├── .gitignore             # Git忽略文件
-│   ├── app.js                 # Express应用实例
-│   ├── package.json           # 后端依赖配置
-│   └── server.js              # 服务器入口
-└── README.md                  # 项目说明文档
+
+### 🔧 组件开发规范
+
+**Vue 3 Composition API 规范**:
+
+- 优先使用 Composition API 而非 Options API
+- 使用 `<script setup>` 语法糖
+- 响应式数据使用 `ref` 和 `reactive`
+- 计算属性使用 `computed`
+- 生命周期钩子使用 `onMounted`, `onUnmounted` 等
+
+**组件结构模板**:
+
+```vue
+<template>
+  <div class="component-name">
+    <!-- 组件内容 -->
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useStore } from '@/stores'
+
+// Props 定义
+const props = defineProps({
+  title: {
+    type: String,
+    required: true,
+  },
+})
+
+// Emits 定义
+const emit = defineEmits(['update', 'delete'])
+
+// 响应式数据
+const isLoading = ref(false)
+const formData = reactive({
+  name: '',
+  email: '',
+})
+
+// 计算属性
+const isFormValid = computed(() => {
+  return formData.name && formData.email
+})
+
+// 方法
+const handleSubmit = () => {
+  // 处理逻辑
+}
+
+// 生命周期
+onMounted(() => {
+  // 初始化逻辑
+})
+</script>
+
+<style lang="scss" scoped>
+.component-name {
+  // 样式定义
+}
+</style>
 ```
 
-## 3. 代码风格与结构
+### 📊 状态管理规范
 
-- **简洁专业的代码**：编写清晰、易于理解和维护的 JavaScript 或 TypeScript 代码，确保逻辑分明，便于后续扩展。
-- **组件化开发**：优先采用组件化思想，将 UI 拆分为独立、可复用的组件，如卡片、表单、导航等。
-- **模块化设计**：将业务逻辑、API 请求、工具函数等拆分为独立模块，降低耦合度。
-- **声明式编程**：在 Vue 中充分利用声明式渲染特性，通过数据驱动界面更新。
-- **描述性命名**：使用具有明确含义的变量名和函数名，可结合辅助动词（如 isLoading、hasError）增强可读性。
-- **逻辑分离**：前端遵循"关注点分离"原则，将数据获取、状态管理和 UI 渲染逻辑合理划分。
-- **后端 MVC 模式**：采用 Model-View-Controller 架构模式，清晰划分数据模型、业务逻辑和请求处理。
+**Pinia Store 规范**:
 
-## 4. 命名约定
+- Store 文件命名：`useFeatureStore.js`
+- 使用 `defineStore` 定义 store
+- 状态、计算属性、方法分离组织
+- 异步操作使用 async/await
 
-### 4.1 目录名
+**Store 结构模板**:
 
-- 采用小写字母并以连字符分隔（kebab-case）
-- 例如：`pages/user-profile`、`components/chart-card`
+```javascript
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import api from '@/api'
 
-### 4.2 文件名
+export const useUserStore = defineStore('user', () => {
+  // State
+  const user = ref(null)
+  const isLoading = ref(false)
 
-- **Vue 组件文件**：使用帕斯卡命名法（PascalCase）并以.vue 为后缀
-  - 例如：`UserProfile.vue`、`ChartCard.vue`
-- **JavaScript/TypeScript 文件**：
-  - 普通模块文件：使用小驼峰命名法（camelCase）
-    - 例如：`apiService.js`、`dateUtils.ts`
-  - 类文件：使用帕斯卡命名法（PascalCase）
-    - 例如：`UserModel.js`、`AuthService.ts`
+  // Getters
+  const isLoggedIn = computed(() => !!user.value)
+  const userRole = computed(() => user.value?.role)
 
-### 4.3 函数和变量名
+  // Actions
+  const login = async (credentials) => {
+    isLoading.value = true
+    try {
+      const response = await api.auth.login(credentials)
+      user.value = response.data
+    } catch (error) {
+      throw error
+    } finally {
+      isLoading.value = false
+    }
+  }
 
-- 使用小驼峰命名法（camelCase）
-- 例如：`getUserInfo()`、`userName`、`isLoggedIn`
-- 常量使用全大写字母加下划线（UPPERCASE_WITH_UNDERSCORES）
-  - 例如：`MAX_RETRY_COUNT`、`API_BASE_URL`
+  const logout = () => {
+    user.value = null
+  }
 
-### 4.4 组件命名
+  return {
+    // State
+    user,
+    isLoading,
+    // Getters
+    isLoggedIn,
+    userRole,
+    // Actions
+    login,
+    logout,
+  }
+})
+```
 
-- 使用多个单词组合的帕斯卡命名法，避免与 HTML 元素冲突
-  - 例如：`BaseButton.vue`、`UserProfileCard.vue`
-- 组件名应反映其功能，避免使用过于抽象的名称
+### 🌐 API 调用规范
 
-## 5. 语言使用规范
+**请求封装规范**:
 
-### 5.1 JavaScript/TypeScript
+- 使用 axios 进行 HTTP 请求
+- 统一请求/响应拦截器
+- 错误处理统一管理
+- 请求取消机制
 
-- 对于复杂项目，优先使用 TypeScript 以增强类型安全性和代码可维护性
-- 合理使用 ES6+特性：箭头函数、解构赋值、Promise、async/await、模板字符串等
-- 避免使用已废弃或即将废弃的 JavaScript 特性
-- 保持代码简洁，避免不必要的复杂性
+**API 调用示例**:
 
-### 5.2 Vue 3 规范
+```javascript
+// api/user.js
+import request from '@/utils/request'
 
-- **Composition API 优先**：使用 Vue 3 的 Composition API 编写组件，提高逻辑复用性
-- **setup 语法糖**：优先使用`<script setup>`语法糖简化组件编写
-- **响应式数据**：使用`ref()`和`reactive()`创建响应式数据
-- **生命周期钩子**：使用 Composition API 中的生命周期钩子函数
-- **计算属性与监听器**：使用`computed()`和`watch()`创建计算属性和监听器
+export const userApi = {
+  // 获取用户列表
+  getUsers: (params) => request.get('/api/users', { params }),
 
-### 5.3 Node.js/Express 规范
+  // 获取用户详情
+  getUserById: (id) => request.get(`/api/users/${id}`),
 
-- 使用 ES 模块（ESM）格式（import/export）
-- 遵循 Express 最佳实践，合理使用中间件
-- 异步操作使用 async/await 处理，避免回调地狱
-- 错误处理采用集中式策略，使用 try/catch 和错误处理中间件
+  // 创建用户
+  createUser: (data) => request.post('/api/users', data),
 
-## 6. 语法和格式
+  // 更新用户
+  updateUser: (id, data) => request.put(`/api/users/${id}`, data),
 
-- **箭头函数**：方法和函数尽量使用箭头函数，简化代码书写
-- **简洁语法**：简单的条件语句和循环可采用简洁语法，但复杂逻辑仍需保持清晰
-- **模板字符串**：使用模板字符串拼接动态字符串，提高可读性
-- **分号使用**：统一使用分号结尾
-- **引号风格**：统一使用单引号或双引号（建议项目内保持一致）
-- **缩进格式**：使用 2 个或 4 个空格（建议项目内保持一致）
-- **空行规范**：在逻辑块之间使用空行分隔，提高代码可读性
+  // 删除用户
+  deleteUser: (id) => request.delete(`/api/users/${id}`),
+}
+```
 
-## 7. 用户界面和样式
+### 🛣️ 路由管理规范
 
-- **CSS 预处理器**：使用 Less 或 Sass 编写样式，提高可维护性
-- **CSS 模块化**：在 Vue 项目中使用 CSS Modules 或 Scoped CSS 避免样式冲突
-- **响应式设计**：实现响应式布局，适配不同设备屏幕尺寸
-- **组件样式**：组件样式应与其逻辑封装在一起，保持组件独立性
-- **样式变量**：定义全局样式变量，统一管理颜色、字体、间距等设计规范
-- **Tailwind CSS**：如项目使用 Tailwind CSS，应遵循其最佳实践和规范
+**路由配置规范**:
 
-## 8. 性能优化
+- 路由文件使用 kebab-case 命名
+- 路由路径使用 kebab-case
+- 路由元信息包含权限、标题等
+- 懒加载页面组件
 
-### 8.1 前端优化
+**路由守卫**:
 
-- **代码分割**：使用动态导入实现组件懒加载
-- **图片优化**：对图片进行压缩，使用现代格式（如 WebP），实现懒加载
-- **缓存策略**：合理使用浏览器缓存和本地存储
-- **虚拟滚动**：长列表使用虚拟滚动减少 DOM 节点数量
-- **减少重绘重排**：避免在高频操作中修改 DOM 样式
-- **Vue 性能优化**：避免不必要的响应式数据，合理使用`shallowRef`和`shallowReactive`
+```javascript
+// 全局前置守卫
+router.beforeEach(async (to, from, next) => {
+  const userStore = useUserStore()
 
-### 8.2 后端优化
+  // 检查认证状态
+  if (to.meta.requiresAuth && !userStore.isLoggedIn) {
+    next('/login')
+    return
+  }
 
-- **数据库索引**：为频繁查询的字段添加索引
-- **连接池**：使用数据库连接池管理数据库连接
-- **缓存**：使用 Redis 等缓存技术减少数据库查询压力
-- **API 优化**：合理设计 API，避免一次性返回过多数据
-- **负载均衡**：高并发场景考虑使用负载均衡
+  // 检查权限
+  if (to.meta.roles && !to.meta.roles.includes(userStore.userRole)) {
+    next('/403')
+    return
+  }
 
-## 9. 状态管理
+  next()
+})
+```
 
-- **Pinia**：使用 Pinia 作为 Vue 3 项目的状态管理方案
-- **模块化 store**：按功能模块划分 store，如用户模块、产品模块等
-- **getters/setters**：封装状态访问和修改方法，保持数据流向清晰
-- **持久化存储**：对于需要持久化的状态，考虑使用 localStorage 或 sessionStorage
+### 📱 响应式设计规范
 
-## 10. API 交互
+#### 4.1 设计原则
 
-- **Axios 封装**：封装 Axios 实例，统一处理请求拦截、响应拦截、错误处理等
-- **API 模块化**：按功能模块组织 API 请求函数
-- **请求参数**：明确请求参数的类型和格式
-- **响应处理**：统一的响应数据格式，方便前端处理
-- **错误处理**：完善的错误处理机制，包括网络错误、服务器错误等
+- **移动优先**：采用移动优先的设计策略，先为小屏幕设备设计，再逐步增强大屏幕体验
+- **渐进增强**：确保基本功能在所有设备上可用，然后根据设备能力逐步增强体验
+- **内容优先**：确保内容在任何设备上都能清晰呈现，布局应服务于内容而非相反
+- **一致性**：保持不同设备间用户体验的一致性，包括交互方式、视觉风格和功能流程
 
-## 11. 登录与认证
+#### 4.2 断点系统
 
-- **JWT 认证**：使用 JSON Web Token 进行用户认证
-- **登录状态管理**：使用状态管理工具管理登录状态
-- **请求拦截**：在请求拦截器中添加 token
-- **路由守卫**：使用 Vue Router 的导航守卫进行路由权限控制
-- **过期处理**：处理 token 过期的情况，如自动刷新 token
+**断点定义**:
 
-## 12. 测试与质量保障
+```scss
+// 断点变量
+$breakpoints: (
+  xs: 480px,   // 小屏幕手机
+  sm: 768px,   // 大屏幕手机和小平板
+  md: 1024px,  // 平板设备
+  lg: 1200px,  // 小型桌面设备
+  xl: 1440px,  // 大型桌面设备
+  2xl: 1920px  // 超大屏幕设备
+);
 
-- **单元测试**：使用 Jest、Vitest 等工具编写单元测试
-- **集成测试**：对关键业务流程进行集成测试
-- **E2E 测试**：使用 Cypress 等工具进行端到端测试
-- **代码覆盖率**：关注代码覆盖率，确保测试覆盖关键逻辑
-- **静态代码分析**：使用 ESLint、TypeScript 编译器等工具进行代码质量检查
+// 媒体查询混入
+@mixin respond-to($breakpoint) {
+  @media (min-width: map-get($breakpoints, $breakpoint)) {
+    @content;
+  }
+}
 
-## 13. 开发工作流
+// 方向媒体查询
+@mixin landscape {
+  @media (orientation: landscape) {
+    @content;
+  }
+}
 
-- **代码提交规范**：使用语义化版本控制（SemVer）和规范化的提交信息
-- **分支管理**：采用 Git Flow 或其他合适的分支管理策略
-- **CI/CD**：配置持续集成和持续部署流程
-- **开发环境**：保持开发环境、测试环境和生产环境的一致性
-- **文档编写**：项目新建及时新建项目文档，项目更新及时更新项目文档；包括 API 文档、使用说明等
+@mixin portrait {
+  @media (orientation: portrait) {
+    @content;
+  }
+}
 
-## 14. 安全规范
+// 高分辨率屏幕
+@mixin retina {
+  @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    @content;
+  }
+}
+```
 
-- **XSS 防护**：避免跨站脚本攻击，使用 Vue 的自动转义或手动转义用户输入
-- **CSRF 防护**：实现 CSRF 令牌机制
-- **数据验证**：前后端双重验证用户输入数据
-- **密码安全**：使用 bcrypt 等算法对密码进行加密存储
-- **HTTPS**：使用 HTTPS 协议保护数据传输安全
-- **API 权限**：细粒度的 API 权限控制
+**断点使用**:
 
-## 15. 最佳实践
+```scss
+// 使用示例
+.container {
+  width: 100%;
+  padding: 1rem;
+  
+  @include respond-to('sm') {
+    padding: 1.5rem;
+  }
+  
+  @include respond-to('md') {
+    max-width: 1024px;
+    margin: 0 auto;
+  }
+  
+  @include respond-to('lg') {
+    max-width: 1200px;
+  }
+}
 
-- **单一职责原则**：组件和函数应保持单一职责
-- **DRY 原则**：避免代码重复，提取可复用的逻辑和组件
-- **KISS 原则**：保持代码简单直观，避免不必要的复杂性
-- **注释规范**：为复杂逻辑和关键代码添加清晰的注释
-- **团队协作**：使用统一的开发规范，定期进行代码审查
-- **性能监控**：使用性能监控工具，关注应用性能表现
+// 组合使用媒体查询
+.card {
+  @include respond-to('md') {
+    @include landscape {
+      display: flex;
+      flex-direction: row;
+    }
+  }
+}
+```
 
-## 16. 特别约定
+#### 4.3 布局响应式
 
-- **环境变量**：使用环境变量管理不同环境的配置
-- **日志记录**：建立完善的日志系统，便于问题排查
-- **错误追踪**：使用错误追踪工具，及时发现和解决问题
-- **代码格式化**：使用 Prettier 自动格式化代码，保持代码风格一致
-- **自动导入**：利用框架的自动导入功能，减少手动导入的工作量
+**栅格系统**:
 
-以上规范旨在为 TRAE-VUE-NODE 全栈项目提供统一的开发标准，提高代码质量和开发效率，确保项目可维护性和可扩展性。根据项目实际情况，可对规范进行适当调整和补充。
+- 使用 Element Plus 的响应式栅格系统
+- 结合自定义断点创建灵活布局
+- 使用 CSS Grid 和 Flexbox 实现复杂布局
+
+```scss
+// 自定义栅格系统
+.grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 1rem;
+  
+  @include respond-to('md') {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  @include respond-to('lg') {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
+  @include respond-to('xl') {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+```
+
+**容器响应式**:
+
+```scss
+// 响应式容器
+.container {
+  width: 100%;
+  padding-right: 1rem;
+  padding-left: 1rem;
+  margin-right: auto;
+  margin-left: auto;
+  
+  @include respond-to('sm') {
+    max-width: 720px;
+    padding-right: 1.5rem;
+    padding-left: 1.5rem;
+  }
+  
+  @include respond-to('md') {
+    max-width: 960px;
+  }
+  
+  @include respond-to('lg') {
+    max-width: 1140px;
+  }
+  
+  @include respond-to('xl') {
+    max-width: 1320px;
+  }
+}
+```
+
+#### 4.4 浏览器兼容性
+
+**CSS 兼容性处理**:
+
+```scss
+// 使用 Autoprefixer 处理浏览器前缀
+// 在 vite.config.js 中配置
+
+// 手动添加浏览器前缀示例
+.flex-container {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: horizontal;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: row;
+  flex-direction: row;
+}
+
+// 渐变背景兼容性
+.gradient-bg {
+  background: -webkit-linear-gradient(top, #ff9a9e, #fad0c4);
+  background: -moz-linear-gradient(top, #ff9a9e, #fad0c4);
+  background: -o-linear-gradient(top, #ff9a9e, #fad0c4);
+  background: linear-gradient(to bottom, #ff9a9e, #fad0c4);
+}
+```
+
+**JavaScript 兼容性处理**:
+
+```javascript
+// 使用 Babel 处理 JavaScript 兼容性
+// 在 vite.config.js 中配置
+
+// 特性检测示例
+if ('IntersectionObserver' in window) {
+  // 使用 Intersection Observer API
+} else {
+  // 提供回退方案或 polyfill
+}
+
+// CSS 特性检测
+function supportsCSS(property, value) {
+  return CSS.supports(property, value);
+}
+
+if (supportsCSS('display', 'grid')) {
+  // 使用 CSS Grid 布局
+} else {
+  // 提供回退布局方案
+}
+```
+
+#### 4.5 触摸和鼠标交互
+
+**触摸友好设计**:
+
+```scss
+// 触摸目标最小尺寸
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+  
+  // 触摸反馈
+  &:active {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+}
+
+// 悬停效果（仅在非触摸设备上）
+@media (hover: hover) {
+  .button {
+    transition: all 0.3s ease;
+    
+    &:hover {
+      background-color: darken($primary-color, 10%);
+    }
+  }
+}
+```
+
+**响应式交互组件**:
+
+```vue
+<template>
+  <!-- 响应式导航组件 -->
+  <nav class="responsive-nav">
+    <!-- 桌面端水平导航 -->
+    <div class="nav-desktop hidden md:block">
+      <ul class="flex space-x-6">
+        <li v-for="item in menuItems" :key="item.id">
+          <a :href="item.link" class="nav-link">{{ item.title }}</a>
+        </li>
+      </ul>
+    </div>
+    
+    <!-- 移动端汉堡菜单 -->
+    <div class="nav-mobile md:hidden">
+      <button @click="toggleMobileMenu" class="menu-button">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      
+      <div v-if="isMobileMenuOpen" class="mobile-menu">
+        <ul class="space-y-4">
+          <li v-for="item in menuItems" :key="item.id">
+            <a :href="item.link" class="nav-link">{{ item.title }}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+
+const isMobileMenuOpen = ref(false)
+const menuItems = ref([
+  { id: 1, title: '首页', link: '/' },
+  { id: 2, title: '产品', link: '/products' },
+  { id: 3, title: '关于', link: '/about' },
+  { id: 4, title: '联系', link: '/contact' }
+])
+
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value
+}
+
+// 监听屏幕尺寸变化
+const checkScreenSize = () => {
+  if (window.innerWidth >= 768) {
+    isMobileMenuOpen.value = false
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('resize', checkScreenSize)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', checkScreenSize)
+})
+</script>
+
+<style lang="scss" scoped>
+.responsive-nav {
+  // 导航样式
+}
+
+.nav-link {
+  // 导航链接样式
+}
+
+.menu-button {
+  // 汉堡菜单按钮样式
+}
+
+.hamburger-line {
+  // 汉堡线条样式
+}
+
+.mobile-menu {
+  // 移动端菜单样式
+}
+</style>
+```
+
+#### 4.6 图片和媒体响应式
+
+**响应式图片**:
+
+```vue
+<template>
+  <!-- 响应式图片组件 -->
+  <picture>
+    <!-- 高分辨率屏幕 -->
+    <source 
+      media="(min-width: 1024px)" 
+      srcset="/images/large@2x.jpg 2x, /images/large.jpg 1x"
+    >
+    <source 
+      media="(min-width: 768px)" 
+      srcset="/images/medium@2x.jpg 2x, /images/medium.jpg 1x"
+    >
+    <!-- 默认图片 -->
+    <img 
+      src="/images/small.jpg" 
+      srcset="/images/small@2x.jpg 2x"
+      alt="响应式图片"
+      loading="lazy"
+      class="responsive-image"
+    >
+  </picture>
+  
+  <!-- 艺术指导图片 -->
+  <picture>
+    <source media="(min-width: 1024px)" srcset="/images/wide.jpg">
+    <source media="(min-width: 768px)" srcset="/images/square.jpg">
+    <img src="/images/portrait.jpg" alt="艺术指导图片">
+  </picture>
+</template>
+
+<style lang="scss" scoped>
+.responsive-image {
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+</style>
+```
+
+**响应式视频**:
+
+```vue
+<template>
+  <!-- 响应式视频容器 -->
+  <div class="video-container">
+    <iframe 
+      src="https://example.com/video" 
+      frameborder="0" 
+      allowfullscreen
+    ></iframe>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.video-container {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 宽高比 */
+  height: 0;
+  overflow: hidden;
+  max-width: 100%;
+  
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+</style>
+```
+
+#### 4.7 字体和排版响应式
+
+**流体排版**:
+
+```scss
+// 流体排版
+.fluid-text {
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  line-height: clamp(1.4, 3vw, 1.8);
+}
+
+// 响应式标题
+h1 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  
+  @include respond-to('md') {
+    font-size: clamp(1.75rem, 3.5vw, 3rem);
+  }
+  
+  @include respond-to('lg') {
+    font-size: clamp(2rem, 3vw, 3.5rem);
+  }
+}
+
+// 响应式间距
+.responsive-spacing {
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-bottom: clamp(1rem, 3vw, 2rem);
+}
+```
+
+#### 4.8 表单响应式
+
+**响应式表单布局**:
+
+```vue
+<template>
+  <!-- 响应式表单 -->
+  <form class="responsive-form">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="firstName">名字</label>
+        <input type="text" id="firstName" class="form-input">
+      </div>
+      
+      <div class="form-field">
+        <label for="lastName">姓氏</label>
+        <input type="text" id="lastName" class="form-input">
+      </div>
+      
+      <div class="form-field form-field--full">
+        <label for="email">电子邮件</label>
+        <input type="email" id="email" class="form-input">
+      </div>
+      
+      <div class="form-field form-field--full">
+        <label for="message">消息</label>
+        <textarea id="message" rows="4" class="form-textarea"></textarea>
+      </div>
+      
+      <div class="form-actions form-field--full">
+        <button type="submit" class="submit-button">提交</button>
+      </div>
+    </div>
+  </form>
+</template>
+
+<style lang="scss" scoped>
+.responsive-form {
+  width: 100%;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  
+  @include respond-to('md') {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  
+  &--full {
+    grid-column: 1 / -1;
+  }
+}
+
+.form-input, .form-textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 0.25rem;
+  font-size: 1rem;
+  
+  @include respond-to('md') {
+    padding: 1rem;
+    font-size: 1.125rem;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  
+  @include respond-to('md') {
+    justify-content: flex-start;
+  }
+}
+
+.submit-button {
+  padding: 0.75rem 1.5rem;
+  background-color: $primary-color;
+  color: white;
+  border: none;
+  border-radius: 0.25rem;
+  font-size: 1rem;
+  cursor: pointer;
+  
+  @include respond-to('md') {
+    padding: 1rem 2rem;
+    font-size: 1.125rem;
+  }
+}
+</style>
+```
+
+#### 4.9 测试和优化
+
+**多设备测试**:
+
+- 使用浏览器开发者工具模拟不同设备
+- 在真实设备上测试关键功能
+- 使用云测试服务（如 BrowserStack）进行跨浏览器测试
+
+**性能优化**:
+
+```javascript
+// 响应式图片懒加载
+const lazyLoadImages = () => {
+  const images = document.querySelectorAll('img[data-src]')
+  
+  const imageObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const img = entry.target
+        img.src = img.dataset.src
+        img.removeAttribute('data-src')
+        observer.unobserve(img)
+      }
+    })
+  })
+  
+  images.forEach(img => imageObserver.observe(img))
+}
+
+// 根据网络条件加载不同质量的资源
+const getOptimalResource = () => {
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection
+  
+  if (connection) {
+    if (connection.effectiveType === 'slow-2g' || connection.effectiveType === '2g') {
+      return 'low'
+    } else if (connection.effectiveType === '3g') {
+      return 'medium'
+    } else {
+      return 'high'
+    }
+  }
+  
+  return 'medium' // 默认值
+}
+```
+
+**浏览器兼容性检查**:
+
+```javascript
+// 检查浏览器是否支持特定功能
+const checkBrowserSupport = () => {
+  const features = {
+    intersectionObserver: 'IntersectionObserver' in window,
+    resizeObserver: 'ResizeObserver' in window,
+    cssGrid: CSS.supports('display', 'grid'),
+    cssFlexbox: CSS.supports('display', 'flex'),
+    webp: document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0
+  }
+  
+  // 加载必要的 polyfill
+  if (!features.intersectionObserver) {
+    import('intersection-observer')
+  }
+  
+  if (!features.resizeObserver) {
+    import('resize-observer-polyfill')
+  }
+  
+  return features
+}
+```
+
+### 🎯 性能优化规范
+
+**代码分割**:
+
+- 路由级别的懒加载
+- 组件级别的动态导入
+- 第三方库按需引入
+
+**缓存策略**:
+
+- HTTP 缓存配置
+- 组件缓存使用 `keep-alive`
+- 数据缓存使用 Pinia
+
+**图片优化**:
+
+- 使用 WebP 格式
+- 响应式图片加载
+- 图片懒加载
+
+### 🔍 错误处理规范
+
+**全局错误处理**:
+
+```javascript
+// 全局错误处理器
+app.config.errorHandler = (err, instance, info) => {
+  console.error('全局错误:', err)
+  console.error('错误信息:', info)
+
+  // 错误上报
+  reportError(err, info)
+}
+```
+
+**组件错误边界**:
+
+- 使用 `<ErrorBoundary>` 组件
+- 异步组件错误处理
+- 用户友好的错误提示
+
+### 📋 开发注意事项
+
+**编码前准备**:
+
+- 熟悉项目入口文件 `main.js` 的结构和初始化流程
+- 查阅并理解路由配置文件 `router/index.js` 的结构与逻辑
+- 了解公共样式文件 `styles/` 中的设计系统
+- 掌握工具函数 `utils/` 中的常用方法
+
+**开发流程**:
+
+1. 设计组件结构和 API 接口
+2. 创建组件文件并定义基本结构
+3. 实现组件逻辑和样式
+4. 添加状态管理和数据流
+5. 编写错误处理和边界情况
+6. 测试组件功能和响应式效果
+7. 代码审查和优化
+
+**代码质量**:
+
+- 优先提取和复用公共函数及组件，避免重复造轮子
+- 代码应保持简洁、高效、易于维护
+- 组件职责单一，功能内聚
+- 添加必要的注释和文档
+- 遵循 ESLint 代码规范
+
+**项目特性**:
+
+- 项目中已经全局注册了 Element Plus 图标，不需要在组件中导入图标
+- 使用 Sass 预处理器，支持嵌套样式和变量
+- 支持 TypeScript（可选）
+- 集成 ESLint 代码检查工具
+
+### 🚀 部署和构建规范
+
+**构建配置**:
+
+- 使用 Vite 作为构建工具
+- 环境变量配置管理
+- 生产环境代码压缩和优化
+- 静态资源 CDN 配置
+
+**部署流程**:
+
+1. 代码构建：`npm run build`
+2. 静态资源部署到 CDN
+3. 配置服务器支持 SPA 路由
+4. 设置 HTTPS 和缓存策略
+
+** 调用命令行工具 **
+
+注意：“&&”不是此版本中的有效语句分隔符。
